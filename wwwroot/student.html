@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Examination Portal — ExamSphere</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>ExamSphere</span>
+      <span class="badge badge-info">Student Portal</span>
+    </div>
+
+    <div id="portalNavRight" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span id="studentHeaderLabel" class="muted small"></span>
+      <button id="logoutBtn" class="btn btn-danger btn-sm">Logout</button>
+    </div>
+
+    <div id="examHeaderStats" class="hidden" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span id="saveStatusBadge" class="badge badge-muted">Auto-save ready</span>
+      <span id="trustBadge" class="badge badge-success">Trust: 100/100</span>
+      <span id="timerBadge" class="badge badge-info mono">00:00</span>
+      <button id="fullscreenBtn" class="btn btn-secondary btn-sm">Fullscreen</button>
+      <button id="submitExamBtn" class="btn btn-success btn-sm">Submit Exam</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Dashboard View -->
+    <section id="dashboardSection">
+      <div class="grid-2" style="align-items:start; margin-bottom:22px;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h2 style="margin:0;">Assigned Examinations</h2>
+            <button id="refreshAssignedBtn" class="btn btn-secondary btn-sm">Refresh</button>
+          </div>
+          <div id="assignedExamsList" class="feed-list" style="max-height:none;"></div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="card">
+            <h3 style="margin:0 0 10px;">Camera &amp; Mic Calibration</h3>
+            <video id="previewVideo" autoplay muted playsinline class="thumb-img" style="margin-bottom:10px;"></video>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <span id="camStatusPill" class="badge badge-muted">Camera: Checking...</span>
+              <span id="micStatusPill" class="badge badge-muted">Mic: Checking...</span>
+              <span id="visionEnginePill" class="badge badge-muted">Vision: Pending</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;" class="small muted">
+              <span>Microphone Level</span>
+              <span id="micPctLabel">0%</span>
+            </div>
+            <div class="progress-track" style="margin-top:4px;">
+              <div id="micLevelBar" class="progress-fill" style="width:0%; background:var(--info);"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 10px;">Published Results</h3>
+            <div id="publishedResultsList" class="feed-list" style="max-height:260px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Exam Workspace -->
+    <section id="examSection" class="hidden" style="display:grid; grid-template-columns: 1fr 330px; gap:20px; align-items:start;">
+      <div class="card">
+        <div id="browserWarningBanner" class="hidden" style="margin-bottom:14px; padding:10px 14px; border-radius:10px; border:1px solid var(--warning); background:rgba(245, 158, 11, 0.14); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <span id="browserWarningText" class="small" style="color:#fde68a;"></span>
+          <button id="dismissBrowserWarnBtn" type="button" class="btn btn-secondary btn-sm">Dismiss</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px; flex-wrap:wrap;">
+          <div>
+            <h2 id="examTitle" style="margin:0;">Assessment</h2>
+            <div id="studentMeta" class="muted small"></div>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+            <span id="answerProgressPill" class="badge badge-info">Answered: 0 / 0 • Unanswered: 0</span>
+            <div id="questionNav" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+          </div>
+        </div>
+
+        <div id="questionContainer" style="min-height:270px;"></div>
+
+        <div style="display:flex; justify-content:space-between; margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+          <button id="prevBtn" class="btn btn-secondary">Previous</button>
+          <button id="nextBtn" class="btn">Next Question</button>
+        </div>
+      </div>
+
+      <aside style="display:flex; flex-direction:column; gap:16px;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong>Live Proctoring Feed</strong>
+            <span id="signalRStatus" class="badge badge-muted">Connecting...</span>
+          </div>
+          <video id="liveVideo" autoplay muted playsinline class="thumb-img" style="margin-bottom:10px;"></video>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+            <span id="facePill" class="badge badge-info">Face: --</span>
+            <span id="gazePill" class="badge badge-info">Gaze: --</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;" class="small muted">
+            <span>Mic Level</span>
+            <span id="liveMicLabel">0%</span>
+          </div>
+          <div class="progress-track" style="margin-top:4px;">
+            <div id="liveMicBar" class="progress-fill" style="width:0%; background:var(--info);"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong>Integrity Log</strong>
+            <span id="localAlertCount" class="badge badge-muted">0 flags</span>
+          </div>
+          <div id="localAlertsFeed" class="feed-list" style="max-height:260px;">
+            <div class="muted small">No integrity flags recorded yet.</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Completion Screen -->
+    <section id="doneSection" class="hidden">
+      <div class="card" style="max-width:640px; margin:32px auto; text-align:center;">
+        <span id="doneStatusBadge" class="badge badge-success" style="margin-bottom:12px;">Submitted</span>
+        <h2 id="doneHeading" style="margin:0 0 8px;">Examination Completed</h2>
+        <p id="doneMessage" class="muted" style="margin:0 0 20px;"></p>
+
+        <div class="grid-2" style="margin-bottom:20px; text-align:left;">
+          <div class="feed-item" style="flex-direction:column; gap:4px;">
+            <span class="muted small">Evaluation Score</span>
+            <strong id="doneScoreVal" style="font-size:1.2rem;">Pending Result Publication</strong>
+          </div>
+          <div class="feed-item" style="flex-direction:column; gap:4px;">
+            <span class="muted small">Integrity Trust Score</span>
+            <strong id="doneTrustScore" style="font-size:1.2rem;">--</strong>
+          </div>
+        </div>
+
+        <button id="backToDashboardBtn" class="btn">Return to Student Dashboard</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Live Proctor Warning Modal -->
+  <div id="warningOverlay" class="overlay hidden">
+    <div class="modal" style="border-color: var(--warning);">
+      <span class="badge badge-warning" style="margin-bottom:10px;">LIVE PROCTOR WARNING</span>
+      <h3 style="margin:0 0 8px;">Attention Required</h3>
+      <p id="warningMessageText" style="margin:0 0 18px;"></p>
+      <button id="ackWarningBtn" class="btn btn-warning" style="width:100%;">I Understand — Return to Exam</button>
+    </div>
+  </div>
+
+  <!-- Live Proctor Freeze Overlay -->
+  <div id="freezeOverlay" class="overlay hidden">
+    <div class="modal" style="border-color: var(--danger); text-align:center;">
+      <span class="badge badge-danger" style="margin-bottom:10px;">EXAM PAUSED BY PROCTOR</span>
+      <h2 style="margin:0 0 8px;">Attempt Temporarily Frozen</h2>
+      <p id="freezeReasonText" class="muted" style="margin:0 0 14px;"></p>
+      <p class="small muted" style="margin:0;">Please remain on camera and wait for your examiner to resume the session.</p>
+    </div>
+  </div>
+
+  <!-- 360° Room Tour Verification Modal -->
+  <div id="roomTourModal" class="overlay hidden">
+    <div class="modal" style="max-width:720px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <div>
+          <span class="badge badge-info" style="margin-bottom:4px;">PRE-EXAM ENVIRONMENT CHECK</span>
+          <h2 style="margin:0;">360&deg; Room Tour Verification</h2>
+        </div>
+        <button id="cancelRoomTourBtn" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+      </div>
+
+      <p id="roomTourInstruction" class="muted small" style="margin:0 0 12px;">
+        Slowly rotate your camera 360&deg; around your workspace so we can verify your surroundings. Panning motion automatically captures each sector, or click <strong>Capture Current Sector</strong>.
+      </p>
+
+      <div class="grid-2" style="align-items:start; gap:14px; margin-bottom:14px;">
+        <div>
+          <video id="roomTourVideo" autoplay muted playsinline class="thumb-img" style="margin-bottom:8px;"></video>
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:4px;">
+            <span id="roomTourSectorLabel">Current: <strong>Front (0&deg;)</strong></span>
+            <span id="roomTourPctLabel" class="mono">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="roomTourProgressBar" class="progress-fill" style="width:0%; background:var(--info);"></div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:8px;">
+          <div class="feed-item" style="flex-direction:column; gap:4px; padding:8px;">
+            <div style="display:flex; justify-content:space-between; width:100%;" class="small">
+              <strong>0&deg; Front</strong>
+              <span id="secStatus0" class="badge badge-muted">Pending</span>
+            </div>
+            <img id="secImg0" class="thumb-img" alt="Front 0" style="display:none;" />
+          </div>
+          <div class="feed-item" style="flex-direction:column; gap:4px; padding:8px;">
+            <div style="display:flex; justify-content:space-between; width:100%;" class="small">
+              <strong>90&deg; Right</strong>
+              <span id="secStatus1" class="badge badge-muted">Pending</span>
+            </div>
+            <img id="secImg1" class="thumb-img" alt="Right 90" style="display:none;" />
+          </div>
+          <div class="feed-item" style="flex-direction:column; gap:4px; padding:8px;">
+            <div style="display:flex; justify-content:space-between; width:100%;" class="small">
+              <strong>180&deg; Back</strong>
+              <span id="secStatus2" class="badge badge-muted">Pending</span>
+            </div>
+            <img id="secImg2" class="thumb-img" alt="Back 180" style="display:none;" />
+          </div>
+          <div class="feed-item" style="flex-direction:column; gap:4px; padding:8px;">
+            <div style="display:flex; justify-content:space-between; width:100%;" class="small">
+              <strong>270&deg; Left</strong>
+              <span id="secStatus3" class="badge badge-muted">Pending</span>
+            </div>
+            <img id="secImg3" class="thumb-img" alt="Left 270" style="display:none;" />
+          </div>
+        </div>
+      </div>
+
+      <div id="roomTourVerifiedBanner" class="hidden" style="margin-bottom:12px; padding:10px 14px; border-radius:10px; border:1px solid var(--success); background:rgba(16, 185, 129, 0.16); color:#6ee7b7; font-weight:600; text-align:center;">
+        360&deg; Room Tour Verified &mdash; Now You May Proceed!
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+        <button id="captureSectorBtn" type="button" class="btn btn-secondary">Capture Current Sector</button>
+        <button id="proceedExamBtn" type="button" class="btn btn-success" disabled>Next: Mic &amp; Reading Test &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Voice & Mic Read-Aloud Verification Modal -->
+  <div id="voiceTestModal" class="overlay hidden">
+    <div class="modal" style="max-width:720px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <div>
+          <span class="badge badge-info" style="margin-bottom:4px;">STEP 2 OF 2 &bull; MICROPHONE &amp; VOICE CHECK</span>
+          <h2 style="margin:0;">Read Aloud to Verify Microphone</h2>
+        </div>
+        <button id="cancelVoiceTestBtn" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+      </div>
+
+      <p class="muted small" style="margin:0 0 12px;">
+        Click <strong>Open Mic &amp; Start Reading</strong> and read the passage below clearly into your microphone. Once your voice and microphone input are verified, you may proceed to the test.
+      </p>
+
+      <div class="feed-item" style="flex-direction:column; gap:8px; margin-bottom:14px; background:var(--bg-elev);">
+        <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+          <strong class="small" style="color:var(--info);">Integrity Reading Passage (~100 words)</strong>
+          <span id="voiceWordProgress" class="badge badge-muted">0% verified</span>
+        </div>
+        <div id="readingPassageBox" style="font-size:0.95rem; line-height:1.65; color:var(--text);"></div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between;" class="small muted">
+          <span>Live Microphone Input Level</span>
+          <span id="voiceMicPctLabel" class="mono">0%</span>
+        </div>
+        <div class="progress-track" style="margin-top:4px;">
+          <div id="voiceMicBar" class="progress-fill" style="width:0%; background:var(--info);"></div>
+        </div>
+      </div>
+
+      <div id="voiceTranscriptBox" class="feed-item small muted" style="margin-bottom:12px; min-height:44px;">
+        Live speech transcript will appear here while you read...
+      </div>
+
+      <div id="voiceVerifiedBanner" class="hidden" style="margin-bottom:12px; padding:10px 14px; border-radius:10px; border:1px solid var(--success); background:rgba(16, 185, 129, 0.16); color:#6ee7b7; font-weight:600; text-align:center;">
+        Microphone &amp; Voice Verified &mdash; Now You May Proceed to Test!
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+        <button id="startVoiceMicBtn" type="button" class="btn">Open Mic &amp; Start Reading</button>
+        <button id="proceedToTestBtn" type="button" class="btn btn-success" disabled>Proceed to Test &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/lib/signalr.min.js"></script>
+  <script type="module" src="/js/student.js"></script>
+</body>
+</html>
