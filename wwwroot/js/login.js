@@ -1,9 +1,4 @@
-import { getAuth, setAuth, redirectForRole } from "/js/auth.js";
-
-const existing = getAuth();
-if (existing?.token && existing?.user) {
-  redirectForRole(existing.user.role);
-}
+import { getAuth, setAuth, clearAuth, redirectForRole } from "/js/auth.js";
 
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
@@ -14,6 +9,34 @@ const passwordInput = document.getElementById("passwordInput");
 const loginError = document.getElementById("loginError");
 const loginBtn = document.getElementById("loginBtn");
 const registerBtn = document.getElementById("registerBtn");
+const activeSessionBanner = document.getElementById("activeSessionBanner");
+const activeSessionText = document.getElementById("activeSessionText");
+const goToDashboardBtn = document.getElementById("goToDashboardBtn");
+const switchAccountBtn = document.getElementById("switchAccountBtn");
+const navLaunchBtn = document.getElementById("navLaunchBtn");
+
+const existing = getAuth();
+if (existing?.token && existing?.user) {
+  if (activeSessionBanner && activeSessionText && goToDashboardBtn) {
+    activeSessionText.textContent = `Signed in as ${existing.user.fullName} (${existing.user.role})`;
+    activeSessionBanner.classList.remove("hidden");
+    goToDashboardBtn.addEventListener("click", () => redirectForRole(existing.user.role));
+  }
+  if (navLaunchBtn) {
+    navLaunchBtn.textContent = "My Dashboard →";
+    navLaunchBtn.href = "#";
+    navLaunchBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      redirectForRole(existing.user.role);
+    });
+  }
+  if (switchAccountBtn) {
+    switchAccountBtn.addEventListener("click", () => {
+      clearAuth();
+      window.location.reload();
+    });
+  }
+}
 
 function switchAuthTab(mode) {
   loginError.classList.add("hidden");

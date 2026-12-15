@@ -469,7 +469,7 @@
 
     <div class="nav-actions">
       <a href="#loginSection" class="btn-outline" style="padding:9px 16px;">Sign In</a>
-      <a href="#loginSection" class="btn-neon" style="padding:9px 16px;">Launch Console</a>
+      <a id="navLaunchBtn" href="#loginSection" class="btn-neon" style="padding:9px 16px;">Launch Console</a>
     </div>
   </nav>
 
@@ -534,6 +534,14 @@
         <p class="panel-sub">
           Tokens are isolated per browser tab so Examiners and Students can run side-by-side.
         </p>
+
+        <div id="activeSessionBanner" class="hidden" style="margin-bottom:18px; padding:12px 14px; border:1px solid var(--neon); background:var(--neon-dim); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span id="activeSessionText" style="font-family:var(--mono); font-size:0.78rem; color:#c6f7d4;"></span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="goToDashboardBtn" class="btn-neon" style="padding:7px 12px;">My Dashboard &rarr;</button>
+            <button type="button" id="switchAccountBtn" class="btn-outline" style="padding:7px 12px;">Logout</button>
+          </div>
+        </div>
 
         <div style="display:flex; gap:8px; margin-bottom:18px;">
           <button type="button" id="showLoginTabBtn" class="btn-neon" style="flex:1; padding:9px 12px;">Sign In</button>
