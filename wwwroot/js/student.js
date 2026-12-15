@@ -170,20 +170,20 @@ async function loadDashboard() {
         }
 
         return `
-          <div class="feed-item" style="flex-direction:column; gap:8px;">
-            <div style="display:flex; justify-content:space-between; width:100%; align-items:flex-start; gap:8px;">
+          <div class="feed-item" style="flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; width:100%; align-items:flex-start; gap:12px;">
               <div>
-                <strong style="font-size:1.05rem;">${escapeHtml(ex.title)}</strong>
-                <div class="muted small">${escapeHtml(ex.subjectCode)} — ${escapeHtml(ex.subjectName)} • ${ex.questionCount} Qs • ${ex.totalMarks} Marks (Pass: ${ex.passingMarks})</div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong style="font-size:1.05rem; letter-spacing:-0.01em;">${escapeHtml(ex.title)}</strong>
+                  <span class="small muted mono" style="font-size:0.75rem;">${escapeHtml(ex.subjectCode)}</span>
+                </div>
+                <div class="muted small" style="margin-top:4px;">
+                  ${ex.questionCount} Questions &bull; ${ex.totalMarks} Marks${ex.durationMinutes ? ` &bull; ${ex.durationMinutes} min` : ""} &bull; ${formatLocal(ex.scheduledStartUtc)}
+                </div>
               </div>
               ${windowBadge}
             </div>
-            <div class="small muted">${escapeHtml(ex.instructions || ex.description || "")}</div>
-            <div class="small muted">
-              Window: <strong>${formatLocal(ex.scheduledStartUtc)}</strong> to <strong>${formatLocal(ex.scheduledEndUtc)}</strong>
-              ${ex.durationMinutes ? ` • Duration: <strong>${ex.durationMinutes} min</strong>` : ""}
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-top:4px;">
+            <div style="display:flex; justify-content:flex-start; align-items:center; width:100%;">
               ${actionHtml}
             </div>
           </div>

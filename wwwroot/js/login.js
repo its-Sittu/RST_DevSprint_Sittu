@@ -14,8 +14,41 @@ const activeSessionText = document.getElementById("activeSessionText");
 const goToDashboardBtn = document.getElementById("goToDashboardBtn");
 const switchAccountBtn = document.getElementById("switchAccountBtn");
 const navLaunchBtn = document.getElementById("navLaunchBtn");
+const authModal = document.getElementById("authModal");
+const closeAuthModalBtn = document.getElementById("closeAuthModalBtn");
 
 const existing = getAuth();
+
+function openAuthModal() {
+  if (!authModal) return;
+  authModal.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  setTimeout(() => emailInput?.focus(), 60);
+}
+
+function closeAuthModal() {
+  if (!authModal) return;
+  authModal.classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+document.querySelectorAll(".open-auth-modal").forEach((el) => {
+  el.addEventListener("click", (e) => {
+    if (el === navLaunchBtn && existing?.token && existing?.user) return;
+    e.preventDefault();
+    openAuthModal();
+  });
+});
+
+closeAuthModalBtn?.addEventListener("click", closeAuthModal);
+authModal?.addEventListener("click", (e) => {
+  if (e.target === authModal) closeAuthModal();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && authModal && !authModal.classList.contains("hidden")) {
+    closeAuthModal();
+  }
+});
 if (existing?.token && existing?.user) {
   if (activeSessionBanner && activeSessionText && goToDashboardBtn) {
     activeSessionText.textContent = `Signed in as ${existing.user.fullName} (${existing.user.role})`;
@@ -81,7 +114,7 @@ async function performLogin(email, password) {
     loginError.classList.remove("hidden");
   } finally {
     loginBtn.disabled = false;
-    loginBtn.textContent = "Sign In with JWT →";
+    loginBtn.textContent = "Sign In →";
   }
 }
 
