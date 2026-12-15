@@ -428,7 +428,7 @@ els.proceedExamBtn.addEventListener("click", () => {
 });
 
 const READING_PASSAGE =
-  "I confirm that I am taking this exam honestly without unauthorized help. My camera, microphone, and browser activity are monitored, and I agree to follow all examination rules.";
+  "I confirm I am taking this exam honestly and agree to follow all rules.";
 
 let voiceTestState = null;
 
@@ -563,10 +563,10 @@ els.startVoiceMicBtn.addEventListener("click", async () => {
         });
 
         const matchCount = voiceTestState.matchedIndices.size;
-        const pct = Math.min(100, Math.round((matchCount / 5) * 100));
+        const pct = Math.min(100, Math.round((matchCount / 4) * 100));
         els.voiceWordProgress.textContent = `${pct}% verified (${matchCount} words)`;
 
-        if (!voiceTestState.verified && matchCount >= 5) {
+        if (!voiceTestState.verified && matchCount >= 4) {
           markVoiceVerified(`Spoken passage verified (${matchCount} words matched, peak mic ${voiceTestState.peakMicPct}%).`);
         }
       };
