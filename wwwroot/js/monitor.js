@@ -7,11 +7,12 @@
  *  - Behavioral: Typing burst anomaly
  */
 export class ProctorMonitor {
-  constructor({ videoEl, onAlert, onSensorStatus, onMicLevel }) {
+  constructor({ videoEl, onAlert, onSensorStatus, onMicLevel, onFullscreenExit }) {
     this.videoEl = videoEl;
     this.onAlert = onAlert;
     this.onSensorStatus = onSensorStatus || (() => {});
     this.onMicLevel = onMicLevel || (() => {});
+    this.onFullscreenExit = onFullscreenExit || null;
 
     this.active = false;
     this.stream = null;
@@ -29,6 +30,8 @@ export class ProctorMonitor {
     this.noFaceStreak = 0;
     this.multiFaceStreak = 0;
     this.gazeAwayStreak = 0;
+    this.moveStreak = 0;
+    this.prevNose = null;
     this.audioSpikeStreak = 0;
     this.lastBlurAt = 0;
     this.lastInputState = new Map();
@@ -123,7 +126,7 @@ export class ProctorMonitor {
     this.active = true;
     this.bindBrowserGuards();
 
-    this.timers.push(setInterval(() => this.runVisionCheck(), 900));
+    this.timers.push(setInterval(() => this.runVisionCheck(), 600));
     this.timers.push(setInterval(() => this.runAudioCheck(), 250));
   }
 
@@ -209,20 +212,34 @@ export class ProctorMonitor {
         if (kps.length >= 3) {
           const rightEyeX = kps[0].x;
           const leftEyeX = kps[1].x;
-          const noseX = kps[2].x;
+          const nose = kps[2];
           const eyeSpan = Math.max(Math.abs(leftEyeX - rightEyeX), 0.01);
           const midX = (leftEyeX + rightEyeX) / 2;
-          const yawRatio = Math.abs(noseX - midX) / eyeSpan;
-          if (yawRatio > 0.42) {
+          const yawRatio = Math.abs(nose.x - midX) / eyeSpan;
+          if (yawRatio > 0.30) {
             lookingAway = true;
           }
+
+          if (this.prevNose) {
+            const dist = Math.hypot(nose.x - this.prevNose.x, nose.y - this.prevNose.y);
+            if (dist > 0.075) {
+              this.moveStreak += 1;
+              if (this.moveStreak >= 2) {
+                this.moveStreak = 0;
+                this.emitWithCooldown("FaceMovement", "Excessive face/head movement detected.", 8000, true);
+              }
+            } else {
+              this.moveStreak = Math.max(0, this.moveStreak - 1);
+            }
+          }
+          this.prevNose = { x: nose.x, y: nose.y };
         }
 
         if (lookingAway) {
           this.gazeAwayStreak += 1;
-          if (this.gazeAwayStreak >= 4) {
+          if (this.gazeAwayStreak >= 2) {
             this.gazeAwayStreak = 0;
-            this.emitWithCooldown("GazeAway", "Candidate head/gaze turned away from screen (>3.5s).", 14000, true);
+            this.emitWithCooldown("GazeAway", "Candidate head/gaze turned away from screen.", 10000, true);
           }
           this.onSensorStatus({ faceCount: 1, gaze: "away" });
         } else {
@@ -303,8 +320,9 @@ export class ProctorMonitor {
     });
 
     this.addGuard(document, "fullscreenchange", () => {
-      if (!document.fullscreenElement) {
-        this.emitWithCooldown("FullscreenExit", "Candidate exited mandatory fullscreen exam mode.", 5000, true);
+      if (!document.fullscreenElement && this.active) {
+        this.emitWithCooldown("FullscreenExit", "Candidate exited mandatory fullscreen — auto-submitting exam.", 1000, true);
+        this.onFullscreenExit?.();
       }
     });
 

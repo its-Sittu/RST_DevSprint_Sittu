@@ -185,6 +185,7 @@ public static class ProctorEngine
         ["NoFace"] = new("Vision", "Medium", 12),
         ["MultipleFaces"] = new("Vision", "High", 25),
         ["GazeAway"] = new("Vision", "Low", 7),
+        ["FaceMovement"] = new("Vision", "Medium", 10),
         ["AudioSpike"] = new("Audio", "Medium", 10),
         ["TypingAnomaly"] = new("Behavioral", "High", 18),
         ["ProctorWarning"] = new("ProctorAction", "Action", 0),

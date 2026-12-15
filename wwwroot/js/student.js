@@ -106,6 +106,11 @@ async function init() {
       els.micPctLabel.textContent = `${pct}%`;
       els.liveMicBar.style.width = `${pct}%`;
       els.liveMicLabel.textContent = `${pct}%`;
+    },
+    onFullscreenExit: async () => {
+      if (!isFinished && attemptId) {
+        await submitExam(true, "Examination was automatically submitted because you exited fullscreen mode.");
+      }
     }
   });
 
@@ -604,6 +609,18 @@ els.cancelVoiceTestBtn.addEventListener("click", () => {
 
 els.proceedToTestBtn.addEventListener("click", async () => {
   if (!voiceTestState) return;
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch {
+    // checked below
+  }
+  if (!document.fullscreenElement) {
+    alert("Fullscreen mode is mandatory! Please allow fullscreen to start the examination.");
+    return;
+  }
+
   const { examId, roomTourCollage, summaryNote } = voiceTestState;
   stopVoiceTest();
   els.voiceTestModal.classList.add("hidden");
@@ -611,6 +628,18 @@ els.proceedToTestBtn.addEventListener("click", async () => {
 });
 
 async function startOrResumeExam(examId, roomTourCollage = null, wasRoomTour = false, voiceSummary = null) {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch {
+    // checked below
+  }
+  if (!document.fullscreenElement) {
+    alert("Fullscreen mode is mandatory! Please allow fullscreen to start or resume the examination.");
+    return;
+  }
+
   const res = await apiFetch(`/api/student/exams/${examId}/start`, { method: "POST" });
   const data = await res.json();
   if (!res.ok) {
@@ -642,7 +671,6 @@ async function startOrResumeExam(examId, roomTourCollage = null, wasRoomTour = f
     }).catch(() => {});
   }
 
-  document.documentElement.requestFullscreen?.().catch(() => {});
   await enterExamWorkspace(data);
 }
 
@@ -967,7 +995,7 @@ els.dismissBrowserWarnBtn.addEventListener("click", () => {
   els.browserWarningBanner.classList.add("hidden");
 });
 
-async function submitExam(isAuto = false) {
+async function submitExam(isAuto = false, customMessage = null) {
   if (isFinished) return;
   const res = await apiFetch(`/api/student/attempts/${attemptId}/submit`, {
     method: "POST",
@@ -976,7 +1004,7 @@ async function submitExam(isAuto = false) {
   const data = await res.json();
   await finalizeScreen(
     data.status || (isAuto ? "AutoSubmitted" : "Submitted"),
-    isAuto ? "Time expired — your answers were automatically finalized by the server." : "Your answers have been evaluated and recorded.",
+    customMessage || (isAuto ? "Time expired — your answers were automatically finalized by the server." : "Your answers have been evaluated and recorded."),
     data
   );
 }
