@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administrator Console — ExamSphere</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>ExamSphere</span>
+      <span class="badge badge-danger">Administrator</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span id="adminUserLabel" class="muted small"></span>
+      <a class="btn btn-secondary btn-sm" href="/examiner.html">Subjects, Questions &amp; Exams</a>
+      <a class="btn btn-secondary btn-sm" href="/proctor.html">Live Proctor Center</a>
+      <button id="logoutBtn" class="btn btn-danger btn-sm">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Stats Row -->
+    <section class="grid-4" style="margin-bottom:20px;">
+      <div class="card"><div class="muted small">Total / Active Users</div><div id="statUsers" style="font-size:1.7rem; font-weight:700;">--</div></div>
+      <div class="card"><div class="muted small">Subjects &amp; Questions</div><div id="statBank" style="font-size:1.7rem; font-weight:700;">--</div></div>
+      <div class="card"><div class="muted small">Exams / Active Attempts</div><div id="statExams" style="font-size:1.7rem; font-weight:700;">--</div></div>
+      <div class="card"><div class="muted small">Proctor Integrity Flags</div><div id="statFlags" style="font-size:1.7rem; font-weight:700; color:var(--warning);">--</div></div>
+    </section>
+
+    <div style="display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;">
+      <button class="btn tab-btn" data-tab="analyticsTab">Analytics Dashboard</button>
+      <button class="btn btn-secondary tab-btn" data-tab="usersTab">User Management</button>
+      <button class="btn btn-secondary tab-btn" data-tab="resultsTab">All Exam Results</button>
+      <button class="btn btn-secondary tab-btn" data-tab="activityTab">System Activity Monitor</button>
+    </div>
+
+    <!-- Tab 0: Feature 7 Analytics Dashboard -->
+    <section id="analyticsTab" style="margin-bottom:18px;"></section>
+
+    <!-- Tab 1: User Management -->
+    <section id="usersTab" class="grid-2 hidden" style="align-items:start;">
+      <div class="card">
+        <h3 id="userFormTitle" style="margin:0 0 12px;">Create User Account</h3>
+        <div id="userMsg" class="small hidden" style="margin-bottom:10px;"></div>
+        <form id="userForm" style="display:flex; flex-direction:column; gap:12px;">
+          <input type="hidden" id="editUserId" />
+          <div>
+            <label>Full Name</label>
+            <input id="uFullName" class="input" required />
+          </div>
+          <div>
+            <label>Email</label>
+            <input id="uEmail" type="email" class="input" required />
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>Roll / Employee ID</label>
+              <input id="uRoll" class="input" placeholder="e.g. CS2026-099" />
+            </div>
+            <div>
+              <label>Role</label>
+              <select id="uRole">
+                <option value="Student">Student</option>
+                <option value="Examiner">Examiner</option>
+                <option value="Administrator">Administrator</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>Student Group (optional)</label>
+              <input id="uGroup" class="input" placeholder="e.g. CS-A" />
+            </div>
+            <div>
+              <label id="uPassLabel">Password</label>
+              <input id="uPassword" type="password" class="input" placeholder="Min 6 chars" />
+            </div>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="submit" class="btn">Save User</button>
+            <button type="button" id="resetUserFormBtn" class="btn btn-secondary">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="margin:0;">Registered Accounts</h3>
+          <button id="refreshUsersBtn" class="btn btn-secondary btn-sm">Refresh</button>
+        </div>
+        <div id="usersList" class="feed-list"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: All Exam Results -->
+    <section id="resultsTab" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">All Examination Results</h3>
+        <button id="refreshResultsBtn" class="btn btn-secondary btn-sm">Refresh</button>
+      </div>
+      <div id="allResultsList" class="feed-list"></div>
+    </section>
+
+    <!-- Tab 3: System Activity Monitor -->
+    <section id="activityTab" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">System Activity Audit Log</h3>
+        <button id="refreshActivityBtn" class="btn btn-secondary btn-sm">Refresh</button>
+      </div>
+      <div id="activityList" class="feed-list"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

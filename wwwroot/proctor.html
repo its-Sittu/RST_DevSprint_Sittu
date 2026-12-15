@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proctor Command Center — ExamSphere</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>ExamSphere</span>
+      <span class="badge badge-warning">Live Proctor Command Center</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span id="hubBadge" class="badge badge-muted">Connecting...</span>
+      <a class="btn btn-secondary btn-sm" href="/examiner.html">Examiner Studio</a>
+      <a class="btn btn-secondary btn-sm" href="/report.html">Integrity Reports</a>
+      <button id="logoutBtn" class="btn btn-danger btn-sm">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid-4" style="margin-bottom:20px;">
+      <div class="card"><div class="muted small">Active Candidates</div><div id="kpiActive" style="font-size:1.8rem; font-weight:700;">0</div></div>
+      <div class="card"><div class="muted small">High-Risk (&lt;50 Trust)</div><div id="kpiHighRisk" style="font-size:1.8rem; font-weight:700; color:var(--danger);">0</div></div>
+      <div class="card"><div class="muted small">Average Trust Score</div><div id="kpiAvgTrust" style="font-size:1.8rem; font-weight:700; color:var(--success);">100</div></div>
+      <div class="card"><div class="muted small">Total Integrity Flags</div><div id="kpiFlags" style="font-size:1.8rem; font-weight:700; color:var(--warning);">0</div></div>
+    </section>
+
+    <section style="display:grid; grid-template-columns: 1fr 390px; gap:20px; align-items:start;">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="margin:0;">Candidate Attempts</h2>
+          <select id="statusFilter" style="width:auto;">
+            <option value="ALL">All Attempts</option>
+            <option value="InProgress">In Progress</option>
+            <option value="Frozen">Frozen</option>
+            <option value="Submitted">Submitted / Auto / Force</option>
+          </select>
+        </div>
+        <div id="sessionsGrid" class="grid-2"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="margin:0;">Live Evidence Feed</h3>
+          <span class="badge badge-info">Real-Time</span>
+        </div>
+        <div id="alertsFeed" class="feed-list">
+          <div class="muted small">Waiting for proctoring telemetry...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="warnModal" class="overlay hidden">
+    <div class="modal">
+      <h3 style="margin:0 0 6px;">Send Live Warning</h3>
+      <p id="warnTargetLabel" class="muted small" style="margin:0 0 14px;"></p>
+
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+        <button type="button" class="btn btn-secondary btn-sm preset-warn">Please keep your face centered in the camera.</button>
+        <button type="button" class="btn btn-secondary btn-sm preset-warn">Do not switch tabs or exit fullscreen.</button>
+        <button type="button" class="btn btn-secondary btn-sm preset-warn">Background speech detected — ensure you are alone.</button>
+      </div>
+
+      <textarea id="warnInput" rows="3" placeholder="Enter warning message for candidate..."></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+        <button id="cancelWarnBtn" class="btn btn-secondary">Cancel</button>
+        <button id="sendWarnConfirmBtn" class="btn btn-warning">Send Warning</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="snapshotModal" class="overlay hidden">
+    <div class="modal" style="max-width:640px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong id="snapshotCaption">Captured Snapshot</strong>
+        <button id="closeSnapshotBtn" class="btn btn-secondary btn-sm">Close</button>
+      </div>
+      <img id="snapshotFullImg" src="" alt="Snapshot" style="width:100%; border-radius:10px; border:1px solid var(--border);" />
+    </div>
+  </div>
+
+  <script src="/lib/signalr.min.js"></script>
+  <script type="module" src="/js/proctor.js"></script>
+</body>
+</html>

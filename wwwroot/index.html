@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamSphere — Enterprise Examination &amp; Integrity Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #040507;
+      --surface: #090b10;
+      --surface-hover: #0e121a;
+      --border: #181d28;
+      --border-strong: #252d3d;
+      --text: #f4f6fa;
+      --muted: #8a94a6;
+      --subtle: #5a6478;
+      --neon: #22ff66;
+      --neon-hover: #1be058;
+      --neon-dim: rgba(34, 255, 102, 0.08);
+      --danger: #ff4d5a;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Navigation */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 32px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(4, 5, 7, 0.88);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.16em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .nav-links a { transition: color 0.15s ease; }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-neon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--neon);
+      color: #031207;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 12px 22px;
+      border: 1px solid var(--neon);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-neon:hover {
+      background: var(--neon-hover);
+      box-shadow: 0 0 24px rgba(34, 255, 102, 0.25);
+    }
+    .btn-neon:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 12px 20px;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-outline:hover {
+      border-color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* Main Grid Container */
+    .frame {
+      max-width: 1360px;
+      margin: 0 auto;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      min-height: 580px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-left {
+      padding: 64px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid var(--border);
+      background: radial-gradient(circle at top left, rgba(34, 255, 102, 0.03), transparent 45%);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      padding: 6px 14px;
+      border: 1px solid rgba(34, 255, 102, 0.22);
+      background: var(--neon-dim);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      color: #b7f7ca;
+      margin-bottom: 28px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--neon);
+      box-shadow: 0 0 10px var(--neon);
+    }
+
+    .hero-title {
+      font-family: var(--mono);
+      font-size: clamp(2rem, 3.1vw, 2.95rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      margin: 0 0 20px;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 540px;
+      margin: 0 0 34px;
+      font-weight: 400;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .metric-lbl {
+      font-size: 0.76rem;
+      color: var(--subtle);
+      margin-top: 2px;
+    }
+
+    /* Hero Right Canvas */
+    .hero-right {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 32px;
+      background: radial-gradient(circle at center, #0c1118 0%, var(--bg) 74%);
+      overflow: hidden;
+    }
+
+    .corner-tag {
+      align-self: flex-start;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      color: var(--subtle);
+      text-transform: uppercase;
+    }
+
+    #biometricCanvas {
+      width: 100%;
+      max-width: 410px;
+      height: 380px;
+      display: block;
+    }
+
+    .trusted-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .trusted-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: var(--subtle);
+    }
+
+    .trusted-logos {
+      display: flex;
+      gap: 18px;
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 0.76rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* Bottom Split */
+    .split-bottom {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel { padding: 48px 52px; }
+    .panel-left {
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      color: var(--neon);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-family: var(--mono);
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .panel-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0 0 24px;
+    }
+
+    .field-label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-family: var(--sans);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus {
+      outline: none;
+      border-color: var(--neon);
+      box-shadow: 0 0 0 3px rgba(34, 255, 102, 0.1);
+    }
+    .input:-webkit-autofill,
+    .input:-webkit-autofill:hover,
+    .input:-webkit-autofill:focus {
+      -webkit-text-fill-color: var(--text);
+      -webkit-box-shadow: 0 0 0 1000px var(--bg) inset;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .sso-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sso-chip:hover {
+      border-color: var(--neon);
+      background: var(--neon-dim);
+    }
+    .sso-chip span:last-child { color: var(--neon); }
+
+    /* Capabilities Grid */
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-top: 22px;
+    }
+
+    .feature-box {
+      background: var(--bg);
+      padding: 20px;
+      transition: background 0.15s ease;
+      position: relative;
+    }
+    .feature-box:hover { background: var(--surface-hover); }
+
+    .feature-num {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--neon);
+      letter-spacing: 0.12em;
+      margin-bottom: 8px;
+    }
+
+    .feature-box h4 {
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      margin: 0 0 6px;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .feature-box p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 52px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--subtle);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .error-box {
+      padding: 10px 14px;
+      border: 1px solid var(--danger);
+      background: rgba(255, 77, 90, 0.08);
+      color: #ff9aa2;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .nav-links { display: none; }
+      .hero, .split-bottom, .feature-list, .hero-metrics { grid-template-columns: 1fr; }
+      .hero-left, .panel-left { border-right: none; border-bottom: 1px solid var(--border); padding: 36px 24px; }
+      .panel, .footer { padding: 30px 24px; }
+      .nav { padding: 14px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a href="/" class="nav-brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22ff66" stroke-width="2">
+        <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      <span>EXAMSPHERE</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="#capabilities">Platform</a>
+      <a href="#loginSection">Portals</a>
+      <a href="/swagger" target="_blank">OpenAPI Spec</a>
+      <a href="#loginSection">Security</a>
+    </div>
+
+    <div class="nav-actions">
+      <a href="#loginSection" class="btn-outline" style="padding:9px 16px;">Sign In</a>
+      <a href="#loginSection" class="btn-neon" style="padding:9px 16px;">Launch Console</a>
+    </div>
+  </nav>
+
+  <div class="frame">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-left">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>Enterprise Examination &amp; Integrity Intelligence</span>
+        </div>
+
+        <h1 class="hero-title">
+          Autonomous Exam Security Designed For Modern Institutions
+        </h1>
+
+        <p class="hero-sub">
+          Enforce server-authoritative UTC deadlines, isolate answer keys, verify workspaces via 360&deg; room &amp; voice checks, and monitor candidates in real time.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#loginSection" class="btn-neon">Sign In To Portal &rarr;</a>
+          <a href="/swagger" target="_blank" class="btn-outline">Explore Swagger API</a>
+        </div>
+
+        <div class="hero-metrics">
+          <div>
+            <div class="metric-val">360&deg; + VOICE</div>
+            <div class="metric-lbl">Pre-exam environment gate</div>
+          </div>
+          <div>
+            <div class="metric-val">REAL-TIME</div>
+            <div class="metric-lbl">SignalR proctor telemetry</div>
+          </div>
+          <div>
+            <div class="metric-val">UTC LOCKED</div>
+            <div class="metric-lbl">Server-enforced deadlines</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="corner-tag">// BIOMETRIC TELEMETRY ENGINE</div>
+        <canvas id="biometricCanvas" width="410" height="380"></canvas>
+        <div class="trusted-bar">
+          <span class="trusted-label">ENTERPRISE ARCHITECTURE</span>
+          <div class="trusted-logos">
+            <span>.NET 10</span>
+            <span>POSTGRESQL 17</span>
+            <span>SIGNALR</span>
+            <span>JWT RBAC</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sign In & Capabilities -->
+    <section id="loginSection" class="split-bottom">
+      <div class="panel panel-left">
+        <div class="section-tag">// 01. AUTHENTICATED ACCESS</div>
+        <h2 class="panel-title">Portal Sign In</h2>
+        <p class="panel-sub">
+          Tokens are isolated per browser tab so Examiners and Students can run side-by-side.
+        </p>
+
+        <div style="display:flex; gap:8px; margin-bottom:18px;">
+          <button type="button" id="showLoginTabBtn" class="btn-neon" style="flex:1; padding:9px 12px;">Sign In</button>
+          <button type="button" id="showRegisterTabBtn" class="btn-outline" style="flex:1; padding:9px 12px;">Create Student Account</button>
+        </div>
+
+        <div id="loginError" class="error-box hidden"></div>
+
+        <form id="loginForm" style="display:flex; flex-direction:column; gap:16px;">
+          <div>
+            <label class="field-label" for="emailInput">Institutional Email</label>
+            <input id="emailInput" type="email" class="input" placeholder="you@examsphere.edu" required />
+          </div>
+          <div>
+            <label class="field-label" for="passwordInput">Password</label>
+            <input id="passwordInput" type="password" class="input" placeholder="Enter your password" required />
+          </div>
+          <button id="loginBtn" type="submit" class="btn-neon" style="width:100%; margin-top:4px;">Sign In with JWT &rarr;</button>
+        </form>
+
+        <form id="registerForm" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <label class="field-label" for="regFullName">Full Name</label>
+            <input id="regFullName" type="text" class="input" placeholder="e.g. Sittu Sagar" required />
+          </div>
+          <div>
+            <label class="field-label" for="regEmail">Email Address</label>
+            <input id="regEmail" type="email" class="input" placeholder="sittusagar29@gmail.com" required />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label class="field-label" for="regRoll">Roll No (Optional)</label>
+              <input id="regRoll" type="text" class="input" placeholder="e.g. CS2026-101" />
+            </div>
+            <div>
+              <label class="field-label" for="regGroup">Group</label>
+              <input id="regGroup" type="text" class="input" value="CS-A" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="regPassword">Password (Min 6 chars)</label>
+            <input id="regPassword" type="password" class="input" minlength="6" placeholder="Create password" required />
+          </div>
+          <button id="registerBtn" type="submit" class="btn-neon" style="width:100%; margin-top:4px;">Register &amp; Enter Student Portal &rarr;</button>
+        </form>
+
+        <div style="margin-top:26px; padding-top:18px; border-top:1px solid var(--border);">
+          <div class="field-label">Quick Role Access (Demo Accounts)</div>
+          <div class="demo-grid">
+            <button type="button" class="sso-chip demo-login" data-email="admin@examsphere.edu" data-pass="Admin@123">
+              <span>Administrator</span><span>&rarr;</span>
+            </button>
+            <button type="button" class="sso-chip demo-login" data-email="examiner@examsphere.edu" data-pass="Examiner@123">
+              <span>Examiner</span><span>&rarr;</span>
+            </button>
+            <button type="button" class="sso-chip demo-login" data-email="aarav@examsphere.edu" data-pass="Student@123">
+              <span>Student (Aarav)</span><span>&rarr;</span>
+            </button>
+            <button type="button" class="sso-chip demo-login" data-email="priya@examsphere.edu" data-pass="Student@123">
+              <span>Student (Priya)</span><span>&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="capabilities" class="panel">
+        <div class="section-tag">// 02. CORE CAPABILITIES</div>
+        <h2 class="panel-title">Zero-Trust Exam Architecture</h2>
+        <p class="panel-sub">
+          Role-based authorization, automated evaluation, and multi-signal integrity telemetry.
+        </p>
+
+        <div class="feature-list">
+          <div class="feature-box">
+            <div class="feature-num">01</div>
+            <h4>360&deg; Room Verification</h4>
+            <p>4-sector webcam sweep (0&deg;, 90&deg;, 180&deg;, 270&deg;) stitched into a proctor collage before exam entry.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-num">02</div>
+            <h4>Voice &amp; Mic Read-Aloud</h4>
+            <p>100-word integrity statement read aloud and verified via Web Audio + Speech Recognition.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-num">03</div>
+            <h4>Live Proctor Center</h4>
+            <p>SignalR streams Trust Scores, snapshots, and live Warn, Freeze, and Force-Submit actions.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-num">04</div>
+            <h4>UTC Auto-Finalization</h4>
+            <p>Authoritative server clock and BackgroundService finalize attempts at exact deadlines.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-num">05</div>
+            <h4>Strict Backend RBAC</h4>
+            <p>JWT claims &amp; ownership checks enforced server-side with isolated answer keys.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-num">06</div>
+            <h4>Integrity Reports &amp; SMTP</h4>
+            <p>Explainable post-exam scorecards plus automated Gmail SMTP publish notifications.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>EXAMSPHERE PLATFORM &bull; ASP.NET CORE 10 &bull; POSTGRESQL 17</span>
+      <span><a href="/swagger" target="_blank" style="color:var(--muted);">SWAGGER UI</a> &bull; EF CORE MIGRATIONS</span>
+    </footer>
+  </div>
+
+  <!-- Precision Biometric Particle Visual -->
+  <script>
+    (function () {
+      const canvas = document.getElementById("biometricCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      const particles = [];
+      for (let ring = 1; ring <= 15; ring++) {
+        const radius = ring * 8.2;
+        const count = Math.floor(16 + ring * 6);
+        for (let i = 0; i < count; i++) {
+          const baseAngle = (i / count) * Math.PI * 2;
+          particles.push({
+            ring,
+            baseAngle,
+            rx: radius * 0.76,
+            ry: radius * 1.12,
+            size: ring < 10 ? 1.35 : 1.05,
+            speed: (ring % 2 === 0 ? 1 : -1) * (0.0009 + (16 - ring) * 0.0001),
+            alpha: 0.22 + Math.random() * 0.65,
+            isOuter: false
+          });
+        }
+      }
+
+      for (let i = 0; i < 160; i++) {
+        const radius = 138 + Math.random() * 64;
+        particles.push({
+          ring: 20,
+          baseAngle: Math.random() * Math.PI * 2,
+          rx: radius,
+          ry: radius * 0.92,
+          size: 0.85 + Math.random() * 0.85,
+          speed: 0.0006 + Math.random() * 0.0012,
+          alpha: 0.1 + Math.random() * 0.3,
+          isOuter: true
+        });
+      }
+
+      let t = 0;
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        t += 1;
+
+        // Subtle telemetry crosshair brackets
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 152, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const scanY = cy + Math.sin(t * 0.022) * 124;
+        const grad = ctx.createLinearGradient(0, scanY - 16, 0, scanY + 16);
+        grad.addColorStop(0, "rgba(34, 255, 102, 0)");
+        grad.addColorStop(0.5, "rgba(34, 255, 102, 0.14)");
+        grad.addColorStop(1, "rgba(34, 255, 102, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(cx - 136, scanY - 16, 272, 32);
+
+        for (const p of particles) {
+          p.baseAngle += p.speed;
+          const wobble = p.isOuter ? 0 : Math.sin(p.baseAngle * 3 + p.ring) * 2.3;
+          const x = cx + Math.cos(p.baseAngle) * (p.rx + wobble);
+          const y = cy + Math.sin(p.baseAngle) * (p.ry + wobble) - 2;
+
+          const nearScan = Math.abs(y - scanY) < 12;
+          ctx.fillStyle = nearScan
+            ? `rgba(34, 255, 102, ${Math.min(1, p.alpha + 0.38)})`
+            : `rgba(218, 226, 240, ${p.alpha})`;
+
+          ctx.beginPath();
+          ctx.arc(x, y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+  </script>
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Examiner Studio — ExamSphere</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>ExamSphere</span>
+      <span class="badge badge-warning">Examiner Studio</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span id="examinerUserLabel" class="muted small"></span>
+      <a id="adminBackBtn" class="btn btn-secondary btn-sm hidden" href="/admin.html">Admin Console</a>
+      <a class="btn btn-success btn-sm" href="/proctor.html">Live Proctor Command Center</a>
+      <button id="logoutBtn" class="btn btn-danger btn-sm">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;">
+      <button class="btn tab-btn" data-tab="analyticsTab">Analytics Dashboard</button>
+      <button class="btn btn-secondary tab-btn" data-tab="examsTab">Examinations &amp; Results</button>
+      <button class="btn btn-secondary tab-btn" data-tab="createExamTab">Create / Schedule Exam</button>
+      <button class="btn btn-secondary tab-btn" data-tab="questionsTab">Question Bank (4-Option MCQs)</button>
+      <button class="btn btn-secondary tab-btn" data-tab="subjectsTab">Subjects</button>
+    </div>
+
+    <!-- Tab 0: Feature 7 Scoped Analytics Dashboard -->
+    <section id="analyticsTab" style="margin-bottom:18px;"></section>
+
+    <!-- Tab 1: Managed Exams & Results -->
+    <section id="examsTab" class="grid-2 hidden" style="align-items:start;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="margin:0;">Managed Examinations</h3>
+          <button id="refreshExamsBtn" class="btn btn-secondary btn-sm">Refresh</button>
+        </div>
+        <div id="examsList" class="feed-list"></div>
+      </div>
+
+      <div class="card">
+        <h3 id="resultsPanelTitle" style="margin:0 0 12px;">Examination Results</h3>
+        <div id="examResultsList" class="feed-list">
+          <div class="muted small">Select "View Results" on any examination to review scores and integrity reports.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Create / Schedule Exam -->
+    <section id="createExamTab" class="card hidden">
+      <h3 style="margin:0 0 14px;">Configure &amp; Schedule Examination</h3>
+      <div id="examMsg" class="hidden" style="margin-bottom:12px;"></div>
+      <form id="examForm" class="grid-2" style="align-items:start;">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <label>Examination Title</label>
+            <input id="exTitle" class="input" placeholder="e.g. Data Structures Quiz 2" required />
+          </div>
+          <div>
+            <label>Subject</label>
+            <select id="exSubject" required></select>
+          </div>
+          <div>
+            <label>Description</label>
+            <textarea id="exDesc" rows="2" placeholder="Topics covered..."></textarea>
+          </div>
+          <div>
+            <label>Instructions for Students</label>
+            <textarea id="exInstr" rows="2" placeholder="Proctoring &amp; attempt rules..."></textarea>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label>Passing Marks</label>
+              <input id="exPassing" type="number" class="input" value="4" min="0" required />
+            </div>
+            <div>
+              <label>Unanswered Marks</label>
+              <input id="exUnanswered" type="number" class="input" value="0" />
+            </div>
+            <div>
+              <label>Duration (min, optional)</label>
+              <input id="exDuration" type="number" class="input" placeholder="e.g. 20" min="1" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>Scheduled Start (Your Local Time &rarr; UTC)</label>
+              <input id="exStartLocal" type="datetime-local" class="input" required />
+            </div>
+            <div>
+              <label>Scheduled End (Your Local Time &rarr; UTC)</label>
+              <input id="exEndLocal" type="datetime-local" class="input" required />
+            </div>
+          </div>
+          <div style="display:flex; gap:16px; flex-wrap:wrap;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input id="exPublished" type="checkbox" checked /> Publish Exam Immediately
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input id="exResultsPublished" type="checkbox" /> Publish Results Immediately
+            </label>
+          </div>
+          <button type="submit" class="btn">Save &amp; Schedule Exam</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <label style="margin:0;">Select Questions from Bank</label>
+              <span id="selectedTotalMarksBadge" class="badge badge-info">Total Marks: 0</span>
+            </div>
+            <div id="examQuestionPicker" class="feed-list" style="max-height:240px;"></div>
+          </div>
+
+          <div>
+            <label>Assign Student Groups</label>
+            <div id="groupPicker" style="display:flex; gap:10px; flex-wrap:wrap;"></div>
+          </div>
+
+          <div>
+            <label>Or Assign Individual Students</label>
+            <div id="studentPicker" class="feed-list" style="max-height:170px;"></div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Tab 3: Question Bank -->
+    <section id="questionsTab" class="grid-2 hidden" style="align-items:start;">
+      <div class="card">
+        <h3 id="qFormTitle" style="margin:0 0 12px;">Add MCQ Question</h3>
+        <div id="qMsg" class="hidden" style="margin-bottom:10px;"></div>
+        <form id="questionForm" style="display:flex; flex-direction:column; gap:10px;">
+          <input type="hidden" id="editQuestionId" />
+          <div class="grid-3">
+            <div>
+              <label>Subject</label>
+              <select id="qSubject" required></select>
+            </div>
+            <div>
+              <label>Marks</label>
+              <input id="qMarks" type="number" class="input" value="2" min="1" required />
+            </div>
+            <div>
+              <label>Difficulty</label>
+              <select id="qDifficulty">
+                <option value="Easy">Easy</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Hard">Hard</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label>Question Prompt</label>
+            <textarea id="qPrompt" rows="3" required></textarea>
+          </div>
+          <div class="grid-2">
+            <div><label>Option A</label><input id="qOptA" class="input" required /></div>
+            <div><label>Option B</label><input id="qOptB" class="input" required /></div>
+            <div><label>Option C</label><input id="qOptC" class="input" required /></div>
+            <div><label>Option D</label><input id="qOptD" class="input" required /></div>
+          </div>
+          <div>
+            <label>Correct Answer (Stored Server-Side Only)</label>
+            <select id="qCorrect">
+              <option value="A">Option A</option>
+              <option value="B">Option B</option>
+              <option value="C">Option C</option>
+              <option value="D">Option D</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="submit" class="btn">Save Question</button>
+            <button type="button" id="resetQBtn" class="btn btn-secondary">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+          <h3 style="margin:0;">Question Bank</h3>
+          <select id="qFilterSubject" style="width:auto;"></select>
+        </div>
+        <div id="questionsList" class="feed-list"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Subjects -->
+    <section id="subjectsTab" class="grid-2 hidden" style="align-items:start;">
+      <div class="card">
+        <h3 style="margin:0 0 12px;">Create Subject</h3>
+        <div id="subjMsg" class="hidden" style="margin-bottom:10px;"></div>
+        <form id="subjectForm" style="display:flex; flex-direction:column; gap:12px;">
+          <div><label>Subject Name</label><input id="sName" class="input" placeholder="e.g. Operating Systems" required /></div>
+          <div><label>Subject Code</label><input id="sCode" class="input" placeholder="e.g. CS304" required /></div>
+          <div><label>Description</label><textarea id="sDesc" rows="2"></textarea></div>
+          <button type="submit" class="btn">Create Subject</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 12px;">Subjects</h3>
+        <div id="subjectsList" class="feed-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/examiner.js"></script>
+</body>
+</html>

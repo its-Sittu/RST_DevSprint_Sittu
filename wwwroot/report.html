@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explainable Integrity Report — ExamSphere</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>ExamSphere</span>
+      <span class="badge badge-success">Explainable Integrity Report</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <select id="attemptPicker" style="width:auto; min-width:250px;"></select>
+      <button id="printReportBtn" class="btn btn-secondary btn-sm">Print / PDF</button>
+      <a class="btn btn-sm" href="/proctor.html">Proctor Center</a>
+      <button id="logoutBtn" class="btn btn-danger btn-sm">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="emptyState" class="card hidden muted">No exam attempts found yet.</div>
+
+    <div id="reportContent" class="hidden" style="display:flex; flex-direction:column; gap:20px;">
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
+          <div>
+            <span id="verdictBadge" class="badge badge-success" style="margin-bottom:8px;">Verdict</span>
+            <h1 id="studentTitle" style="margin:0 0 6px;">Candidate Report</h1>
+            <p id="verdictSummary" class="muted" style="margin:0; max-width:720px;"></p>
+          </div>
+          <div style="display:flex; gap:16px; flex-wrap:wrap;">
+            <div class="feed-item" style="flex-direction:column; gap:2px; min-width:120px;">
+              <span class="muted small">Trust Score</span>
+              <strong id="trustScoreVal" style="font-size:1.6rem;">--</strong>
+            </div>
+            <div class="feed-item" style="flex-direction:column; gap:2px; min-width:120px;">
+              <span class="muted small">Exam Score</span>
+              <strong id="examScoreVal" style="font-size:1.6rem;">--</strong>
+            </div>
+            <div class="feed-item" style="flex-direction:column; gap:2px; min-width:120px;">
+              <span class="muted small">Total Flags</span>
+              <strong id="flagCountVal" style="font-size:1.6rem;">--</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid-2" style="align-items:start;">
+        <div class="card">
+          <h3 style="margin:0 0 14px;">Signal Category Breakdown</h3>
+          <div id="categoryBreakdown" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 14px;">Evaluated Answers</h3>
+          <div id="answersList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 style="margin:0 0 14px;">Timestamped Evidence Timeline</h3>
+        <div id="timelineList" class="feed-list" style="max-height:none;"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/js/report.js"></script>
+</body>
+</html>
