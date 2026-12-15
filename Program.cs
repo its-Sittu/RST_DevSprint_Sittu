@@ -9,6 +9,12 @@ using NetHack.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -25,8 +31,27 @@ builder.Services.AddSignalR(options =>
     options.MaximumReceiveMessageSize = 512 * 1024;
 });
 
-var connString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? "Host=localhost;Port=5432;Database=examsphere;Username=postgres;Password=postgres";
+static string ResolvePostgresConnection(IConfiguration config)
+{
+    var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
+    if (!string.IsNullOrWhiteSpace(databaseUrl) &&
+        (databaseUrl.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) ||
+         databaseUrl.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase)))
+    {
+        var uri = new Uri(databaseUrl);
+        var userInfo = uri.UserInfo.Split(':', 2);
+        var user = Uri.UnescapeDataString(userInfo[0]);
+        var pass = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "";
+        var dbName = uri.AbsolutePath.TrimStart('/');
+        var pgPort = uri.Port > 0 ? uri.Port : 5432;
+        return $"Host={uri.Host};Port={pgPort};Database={dbName};Username={user};Password={pass};SSL Mode=Require;Trust Server Certificate=true";
+    }
+
+    return config.GetConnectionString("DefaultConnection")
+        ?? "Host=localhost;Port=5432;Database=examsphere;Username=postgres;Password=postgres";
+}
+
+var connString = ResolvePostgresConnection(builder.Configuration);
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connString));
 
 builder.Services.AddSingleton<JwtTokenService>();
