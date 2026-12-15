@@ -1,0 +1,449 @@
+{
+  "info": {
+    "name": "ExamSphere API Collection",
+    "_postman_id": "a6f7c2b1-2026-4d8a-9b1e-examsphere001",
+    "description": "Complete Postman v2.1 collection for ExamSphere (.NET 10 + JWT + EF Core SQLite + SignalR), including all 9 functional groups and negative/edge-case tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "adminToken", "value": "" },
+    { "key": "examinerToken", "value": "" },
+    { "key": "studentToken", "value": "" },
+    { "key": "subjectId", "value": "1" },
+    { "key": "questionId", "value": "1" },
+    { "key": "examId", "value": "1" },
+    { "key": "attemptId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Login - Administrator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('adminToken', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@examsphere.edu\",\n  \"password\": \"Admin@123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login - Examiner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('examinerToken', pm.response.json().token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"examiner@examsphere.edu\",\n  \"password\": \"Examiner@123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login - Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('studentToken', pm.response.json().token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"aarav@examsphere.edu\",\n  \"password\": \"Student@123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User & Server UTC",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. User Management (Admin)",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/users"
+          }
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Rohan Verma\",\n  \"email\": \"rohan@examsphere.edu\",\n  \"rollOrEmployeeId\": \"CS2026-088\",\n  \"password\": \"Student@123\",\n  \"role\": \"Student\",\n  \"studentGroup\": \"CS-A\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/users"
+          }
+        },
+        {
+          "name": "Deactivate User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"isActive\": false\n}" },
+            "url": "{{baseUrl}}/api/admin/users/4/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Subjects",
+      "item": [
+        {
+          "name": "List Subjects",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{examinerToken}}" }],
+            "url": "{{baseUrl}}/api/subjects"
+          }
+        },
+        {
+          "name": "Create Subject",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set('subjectId', pm.response.json().id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{examinerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Operating Systems\",\n  \"code\": \"CS304\",\n  \"description\": \"Processes, threads, scheduling, and memory management.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/subjects"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Question Bank",
+      "item": [
+        {
+          "name": "List Questions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{examinerToken}}" }],
+            "url": "{{baseUrl}}/api/questions"
+          }
+        },
+        {
+          "name": "Create MCQ Question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set('questionId', pm.response.json().id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{examinerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subjectId\": 1,\n  \"prompt\": \"Which scheduling algorithm can cause starvation for long processes?\",\n  \"optionA\": \"Round Robin\",\n  \"optionB\": \"Shortest Job First\",\n  \"optionC\": \"First-Come First-Served\",\n  \"optionD\": \"FIFO Queue\",\n  \"correctOption\": \"B\",\n  \"marks\": 2,\n  \"difficulty\": \"Medium\"\n}"
+            },
+            "url": "{{baseUrl}}/api/questions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Examinations & Scheduling",
+      "item": [
+        {
+          "name": "List Managed Exams",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{examinerToken}}" }],
+            "url": "{{baseUrl}}/api/manage/exams"
+          }
+        },
+        {
+          "name": "Publish Exam & Results",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{examinerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"isPublished\": true,\n  \"resultsPublished\": true\n}" },
+            "url": "{{baseUrl}}/api/manage/exams/{{examId}}/publish"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Student Attempts",
+      "item": [
+        {
+          "name": "List Assigned Exams",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/student/exams"
+          }
+        },
+        {
+          "name": "Start Open Exam",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set('attemptId', pm.response.json().attemptId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/student/exams/1/start"
+          }
+        },
+        {
+          "name": "Get Attempt State (Refresh Recovery)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/student/attempts/{{attemptId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Answers & Submission",
+      "item": [
+        {
+          "name": "Save Answers",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"answers\": {\n    \"1\": \"B\",\n    \"2\": \"C\",\n    \"3\": \"B\"\n  }\n}" },
+            "url": "{{baseUrl}}/api/student/attempts/{{attemptId}}/answers"
+          }
+        },
+        {
+          "name": "Submit Attempt",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"answers\": {\n    \"1\": \"B\",\n    \"2\": \"C\",\n    \"3\": \"B\",\n    \"4\": \"B\",\n    \"5\": \"C\",\n    \"6\": \"B\"\n  }\n}" },
+            "url": "{{baseUrl}}/api/student/attempts/{{attemptId}}/submit"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Results",
+      "item": [
+        {
+          "name": "Student View Own Published Results",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/student/results"
+          }
+        },
+        {
+          "name": "Examiner View Managed Exam Results",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{examinerToken}}" }],
+            "url": "{{baseUrl}}/api/manage/exams/1/results"
+          }
+        },
+        {
+          "name": "Admin View All Results",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/results"
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Monitoring & Analytics",
+      "item": [
+        {
+          "name": "Record Browser Activity Event (Student)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventType\": \"TabSwitch\",\n  \"description\": \"Page Visibility API detected hidden state.\",\n  \"warningDisplayed\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/student/attempts/{{attemptId}}/events"
+          }
+        },
+        {
+          "name": "Get Monitoring Logs (Examiner/Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{examinerToken}}" }],
+            "url": "{{baseUrl}}/api/monitoring/logs"
+          }
+        },
+        {
+          "name": "Get Feature 7 Scoped Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{examinerToken}}" }],
+            "url": "{{baseUrl}}/api/dashboard/summary"
+          }
+        },
+        {
+          "name": "Get Explainable Integrity Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{examinerToken}}" }],
+            "url": "{{baseUrl}}/api/proctoring/attempts/{{attemptId}}/report"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Negative & Security Test Cases",
+      "item": [
+        {
+          "name": "Unauthorized - Missing Token (Expect 401)",
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('Expect 401', () => pm.response.to.have.status(401));"], "type": "text/javascript" } }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users" }
+        },
+        {
+          "name": "Forbidden - Student Accessing Question Bank (Expect 403)",
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('Expect 403', () => pm.response.to.have.status(403));"], "type": "text/javascript" } }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/questions"
+          }
+        },
+        {
+          "name": "Invalid Input - Bad Question Option (Expect 400)",
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('Expect 400', () => pm.response.to.have.status(400));"], "type": "text/javascript" } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{examinerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subjectId\": 1,\n  \"prompt\": \"Invalid question\",\n  \"optionA\": \"A\", \"optionB\": \"B\", \"optionC\": \"C\", \"optionD\": \"D\",\n  \"correctOption\": \"Z\",\n  \"marks\": 2,\n  \"difficulty\": \"Easy\"\n}"
+            },
+            "url": "{{baseUrl}}/api/questions"
+          }
+        },
+        {
+          "name": "Start Upcoming Exam Outside Window (Expect 403)",
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('Expect 403', () => pm.response.to.have.status(403));"], "type": "text/javascript" } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/student/exams/2/start"
+          }
+        },
+        {
+          "name": "Duplicate Submission on Finalized Attempt (Expect 409)",
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('Expect 409', () => pm.response.to.have.status(409));"], "type": "text/javascript" } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{ \"answers\": { \"1\": \"B\" } }" },
+            "url": "{{baseUrl}}/api/student/attempts/{{attemptId}}/submit"
+          }
+        }
+      ]
+    }
+  ]
+}
