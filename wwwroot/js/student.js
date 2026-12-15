@@ -428,7 +428,7 @@ els.proceedExamBtn.addEventListener("click", () => {
 });
 
 const READING_PASSAGE =
-  "I confirm that I am taking this online examination honestly and independently in a quiet environment without unauthorized assistance. I understand that my webcam, microphone, and browser activity including tab switching, window focus, fullscreen mode, and clipboard actions are monitored for academic integrity. I have completed the three hundred sixty degree room verification and confirmed that no prohibited notes, textbooks, mobile phones, or second screens are present on my desk. By reading this statement aloud, I verify that my microphone is functioning clearly and agree to abide by all examination rules and server enforced deadlines.";
+  "I confirm that I am taking this exam honestly without unauthorized help. My camera, microphone, and browser activity are monitored, and I agree to follow all examination rules.";
 
 let voiceTestState = null;
 
@@ -563,10 +563,10 @@ els.startVoiceMicBtn.addEventListener("click", async () => {
         });
 
         const matchCount = voiceTestState.matchedIndices.size;
-        const pct = Math.min(100, Math.round((matchCount / 8) * 100));
+        const pct = Math.min(100, Math.round((matchCount / 5) * 100));
         els.voiceWordProgress.textContent = `${pct}% verified (${matchCount} words)`;
 
-        if (!voiceTestState.verified && matchCount >= 8) {
+        if (!voiceTestState.verified && matchCount >= 5) {
           markVoiceVerified(`Spoken passage verified (${matchCount} words matched, peak mic ${voiceTestState.peakMicPct}%).`);
         }
       };
